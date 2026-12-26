@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>المريض صفر — مستشفى الظلام</title>
+<meta name="description" content="لعبة رعب ثلاثية الأبعاد في المتصفح: اصحَ في مستشفى مهجور، اجمع 5 فيوزات، شغّل المصعد، واهرب من المريض صفر.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="vignette"></div>
+<div id="damage"></div>
+<div id="fade"></div>
+<div id="scareFace" class="hidden"><canvas id="scareCanvas" width="900" height="900"></canvas></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="objective"><span id="objIcon">🔌</span><span id="objText">اجمع الفيوزات</span></div>
+  <div id="fuses" title="الفيوزات"></div>
+  <div id="batteryWrap"><span>🔦</span><div id="batteryBar"><div id="batteryFill"></div></div></div>
+  <div id="staminaWrap"><div id="staminaFill"></div></div>
+  <div id="crosshair">·</div>
+  <div id="prompt" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+  <button id="pauseBtn" class="iconBtn" aria-label="إيقاف">⏸</button>
+</div>
+
+<!-- Touch controls -->
+<div id="touch" class="hidden">
+  <div id="stick"><div id="stickKnob"></div></div>
+  <div id="touchBtns">
+    <button id="btnInteract" class="tBtn big">✋</button>
+    <button id="btnRun" class="tBtn">🏃</button>
+    <button id="btnLight" class="tBtn">🔦</button>
+  </div>
+</div>
+
+<!-- Note overlay -->
+<div id="noteOverlay" class="overlay hidden">
+  <div class="notePaper">
+    <h3 id="noteTitle">ملف مريض</h3>
+    <p id="noteBody"></p>
+    <button id="noteClose" class="mainBtn">إغلاق</button>
+  </div>
+</div>
+
+<!-- Main menu -->
+<div id="menu" class="overlay">
+  <div class="menuBox">
+    <div class="menuKicker">مستشفى الظلام</div>
+    <h1>المريض <span>صفر</span></h1>
+    <p class="story">تصحى على سرير في مستشفى مهجور… الكهرباء مقطوعة، والمصعد خربان،
+    وشيء طويل يتجول في الممرات ويسمع خطواتك.
+    اجمع <b>5 فيوزات</b>، شغّل المصعد، واهرب قبل ما يمسكك.</p>
+    <button id="startBtn" class="mainBtn">▶ ابدأ من جديد</button>
+    <button id="continueBtn" class="mainBtn ghost hidden">↩ متابعة من آخر حفظ</button>
+    <button id="howBtn" class="mainBtn ghost">🎮 طريقة اللعب</button>
+    <button id="settingsBtn" class="mainBtn ghost">⚙️ الإعدادات</button>
+    <p class="warn">⚠️ تحتوي اللعبة على جمب سكير وأصوات مفاجئة. العب بسماعات… إن تجرأت.</p>
+  </div>
+</div>
+
+<!-- How to play -->
+<div id="how" class="overlay hidden">
+  <div class="menuBox">
+    <h2>طريقة اللعب</h2>
+    <ul class="howList">
+      <li>🎯 اجمع <b>5 فيوزات</b> من الغرف وركّبها في لوحة الكهرباء جنب المصعد.</li>
+      <li>🔦 مصباحك يجمّد «المريض صفر» إذا ناظرته به… بس البطارية تخلص أسرع. اجمع بطاريات.</li>
+      <li>🏃 الركض سريع بس صوته عالٍ ويسمعك الوحش. امشِ بهدوء قربه.</li>
+      <li>🗝️ بعض الأبواب مقفلة وتحتاج بطاقة أو فيوزات أكثر.</li>
+      <li>📄 اقرأ ملفات المرضى… فيها الحقيقة.</li>
+      <li>🖱️ كمبيوتر: WASD للحركة، فأرة للنظر، Shift ركض، E تفاعل، F مصباح.</li>
+      <li>📱 تابلت: عصا يسار، اسحب للنظر، أزرار يمين للركض والتفاعل والمصباح.</li>
+    </ul>
+    <button class="mainBtn backBtn" data-back="how">رجوع</button>
+  </div>
+</div>
+
+<!-- Settings -->
+<div id="settings" class="overlay hidden">
+  <div class="menuBox">
+    <h2>الإعدادات</h2>
+    <label class="setRow">حساسية النظر <input type="range" id="setSens" min="40" max="220" value="100"></label>
+    <label class="setRow">جودة الرسوم
+      <select id="setQuality"><option value="low">منخفضة</option><option value="med" selected>متوسطة</option><option value="high">عالية</option></select>
+    </label>
+    <label class="setRow">مستوى الصوت <input type="range" id="setVol" min="0" max="100" value="85"></label>
+    <label class="setRow">الجمب سكير
+      <select id="setScare"><option value="off">مطفأة</option><option value="low">خفيفة</option><option value="full" selected>كاملة 😈</option></select>
+    </label>
+    <button class="mainBtn backBtn" data-back="settings">رجوع</button>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="overlay hidden">
+  <div class="menuBox">
+    <h2>إيقاف مؤقت</h2>
+    <button id="resumeBtn" class="mainBtn">▶ متابعة</button>
+    <button id="pauseSettingsBtn" class="mainBtn ghost">⚙️ الإعدادات</button>
+    <button id="quitBtn" class="mainBtn ghost">🏠 القائمة الرئيسية</button>
+  </div>
+</div>
+
+<!-- Death / Win -->
+<div id="endScreen" class="overlay hidden">
+  <div class="menuBox">
+    <h2 id="endTitle">مسكك المريض صفر</h2>
+    <p id="endBody" class="story"></p>
+    <button id="retryBtn" class="mainBtn">↩ حاول مرة ثانية</button>
+    <button id="endMenuBtn" class="mainBtn ghost">🏠 القائمة الرئيسية</button>
+  </div>
+</div>
+
+<div id="loading" class="overlay"><div class="menuBox"><h2>جارٍ التحميل…</h2><p class="story">المستشفى يصحى</p></div></div>
+
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
