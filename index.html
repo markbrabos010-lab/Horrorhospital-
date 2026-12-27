@@ -3,92 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>المريض صفر — مستشفى الظلام</title>
-<link rel="stylesheet" href="styles.css">
+<title>المريض صفر — مستشفى الظلام | نسخة المراحل</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👁</text></svg>">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="vignette"></div><div id="damage"></div>
-<div id="lockerView"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="vignette"></div><div id="damage"></div><div id="fade"></div>
+<div id="lockerView" class="hidden"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="scareFace" class="hidden"><div class="face"><span class="eye e1"></span><span class="eye e2"></span><span class="mouth"></span></div></div>
 
 <section id="menu" class="screen">
   <div class="menuCard">
-    <p class="kicker">مستشفى النور • أُغلق عام ١٩٩٨</p>
+    <p class="kicker">مستشفى النور • أُغلق عام ١٩٩٨ • نسخة المراحل</p>
     <h1>المريض صفر</h1>
-    <p class="sub">اصحَ. اجمع ٥ فيوزات. شغّل المصعد. واهرب قبل أن يسمعك.</p>
-    <button id="startBtn" class="primary">▶ ابدأ القصة</button>
-    <button id="continueBtn" class="ghost hidden">متابعة من الحفظ</button>
+    <p class="sub">٥ مراحل. مصعد خربان. ومريض لا ينام.<br>اصحَ… واهرب قبل أن يسمعك.</p>
+    <button id="continueBtn" class="primary hidden">▶ متابعة</button>
+    <button id="startBtn" class="primary">▶ ابدأ من المرحلة ١</button>
+    <button id="stagesBtn" class="ghost">🗂 اختيار مرحلة</button>
     <button id="settingsBtn" class="ghost">⚙ الإعدادات وتحرير الأزرار</button>
-    <p class="hint">🎧 سماعات + إضاءة منخفضة • البطل يتكلم بالعربي صوتاً</p>
+    <button id="testBtn" class="ghost small">🧪 اختبار ذاتي على جهازي</button>
+    <p class="hint">🎧 سماعات + إضاءة منخفضة • البطل يتكلم بالعربي صوتاً (حسب صوت جهازك)</p>
+    <p class="hint" id="menuStats"></p>
   </div>
 </section>
 
+<section id="stageSelect" class="screen hidden">
+  <div class="panel"><h2>المراحل</h2><div id="stageList"></div>
+  <button class="ghost" data-close="stageSelect">رجوع</button></div>
+</section>
+
 <section id="intro" class="screen hidden">
-  <div class="introText"><p id="introLine"></p></div>
+  <div class="introText"><p id="introKicker"></p><h2 id="introTitle"></h2><p id="introLine"></p></div>
   <button id="skipIntro" class="ghost small">تخطي ⏭</button>
 </section>
 
 <div id="hud" class="hidden">
-  <div id="objective"><b>الهدف</b><span id="objText">ابحث عن الفيوزات</span></div>
-  <div id="stats"><span id="fuseStat">🔌 ٠/٥</span><span id="batteryStat">🔋 ١٠٠٪</span><span id="fpsStat"></span></div>
+  <div id="objective"><b id="objStage">المرحلة ١</b><span id="objText"></span><div id="objBar"><i id="objFill"></i></div></div>
+  <div id="stats"><span id="invStat">🎒 —</span><span id="batteryStat">🔋 ١٠٠٪</span><span id="fpsStat"></span></div>
+  <div id="compass"><span id="compassNeedle">⬆</span><small id="compassDist"></small></div>
   <div id="cross">+</div>
-  <div id="prompt" class="hidden"></div>
-  <div id="toast" class="hidden"></div>
-  <div id="subtitle" class="hidden"></div>
+  <div id="prompt" class="hidden" aria-live="polite"></div>
+  <div id="toast" class="hidden" aria-live="polite"></div>
+  <div id="subtitle" class="hidden" aria-live="polite"></div>
   <button id="pauseBtn" class="iconBtn" aria-label="إيقاف مؤقت">Ⅱ</button>
 </div>
 
 <div id="touch" class="hidden">
   <div id="joy" class="ctl" aria-label="عصا الحركة"><div id="joyKnob"></div></div>
-  <button id="runBtn" class="ctl round">🏃<small>ركض</small></button>
-  <button id="actBtn" class="ctl round big">✋<small>تفاعل</small></button>
-  <button id="flashBtn" class="ctl round">🔦<small>مصباح</small></button>
-  <button id="hideBtn" class="ctl round">🗄<small>اختباء</small></button>
+  <button id="runBtn" aria-label="ركض" class="ctl round">🏃<small>ركض</small></button>
+  <button id="actBtn" aria-label="تفاعل" class="ctl round big">✋<small>تفاعل</small></button>
+  <button id="flashBtn" aria-label="مصباح" class="ctl round">🔦<small>مصباح</small></button>
+  <button id="hideBtn" aria-label="اختباء" class="ctl round">👁<small>اختباء</small></button>
+  <button id="invBtn" aria-label="حقيبة" class="ctl round">🎒<small>حقيبة</small></button>
 </div>
 
 <section id="settings" class="screen hidden">
   <div class="panel"><h2>الإعدادات</h2>
-    <label>الجودة <select id="quality">
-      <option value="low">منخفضة — الأسرع (موصى بها للتابلت)</option>
-      <option value="med">متوسطة</option><option value="high">عالية</option></select></label>
-    <label>الجمب سكير <select id="scare">
-      <option value="full">كاملة</option><option value="light">خفيفة</option><option value="off">مطفأة</option></select></label>
-    <label>صوت البطل العربي <select id="voiceSel">
-      <option value="on">مفعّل — يتكلم صوتاً</option><option value="off">مطفأ — نص فقط</option></select></label>
-    <label>حساسية النظر <input id="sens" type="range" min="0.5" max="2" step="0.1" value="1"></label>
-    <label>الصوت <input id="volume" type="range" min="0" max="1" step="0.1" value="0.8"></label>
-    <button id="editBtn" class="primary">✥ تحرير أماكن الأزرار</button>
-    <button id="resetBtns" class="ghost">إعادة تعيين أماكن الأزرار</button>
-    <button id="closeSettings" class="ghost">رجوع</button>
+    <label>الجودة <select id="setQuality"><option value="auto">تلقائية (موصى بها)</option><option value="low">خفيفة</option><option value="med">متوسطة</option><option value="high">عالية</option></select></label>
+    <label>القفزات المرعبة <select id="setScare"><option value="full">كاملة</option><option value="reduced">مخففة</option><option value="off">إيقاف</option></select></label>
+    <label>الصعوبة <select id="setDiff"><option value="easy">سهلة</option><option value="normal">عادية</option><option value="hard">صعبة</option></select></label>
+    <label class="row">صوت البطل العربي <input type="checkbox" id="setVoice" checked></label>
+    <label class="row">مؤشر الهدف (بوصلة) <input type="checkbox" id="setCompass" checked></label>
+    <label>مستوى الصوت <input type="range" id="setVolume" min="0" max="100" value="80"></label>
+    <label>حساسية النظر <input type="range" id="setSens" min="40" max="200" value="100"></label>
+    <label>حجم الترجمة <select id="setSubSize"><option value="normal">عادي</option><option value="large">كبير</option></select></label>
+    <button id="editBtns" class="ghost">✋ تحرير أماكن الأزرار</button>
+    <button id="resetBtns" class="ghost">↩ إعادة ضبط الأزرار</button>
+    <button class="primary" data-close="settings">حفظ ورجوع</button>
   </div>
 </section>
 
-<div id="editBar" class="hidden"><span>اسحب أي زر لمكانه الجديد</span>
-  <button id="editDone" class="primary small">حفظ وإنهاء</button>
-  <button id="editReset" class="ghost small">إعادة تعيين</button>
-</div>
+<div id="editBar" class="hidden"><span>اسحب الأزرار لأماكنها</span><button id="editDone" class="primary small">تم ✓</button></div>
 
 <section id="pause" class="screen hidden">
-  <div class="panel"><h2>إيقاف مؤقت</h2>
-    <button id="resumeBtn" class="primary">متابعة اللعب</button>
-    <button id="pauseSettings" class="ghost">الإعدادات والأزرار</button>
-    <button id="restartBtn" class="ghost">بدء من جديد</button>
+  <div class="panel"><h2>إيقاف مؤقت</h2><p id="pauseInfo"></p>
+    <button id="resumeBtn" class="primary">▶ أكمل</button>
+    <button id="restartStageBtn" class="ghost">↻ إعادة المرحلة</button>
+    <button id="pauseSettingsBtn" class="ghost">⚙ الإعدادات</button>
+    <button id="quitBtn" class="ghost">🏠 القائمة الرئيسية</button>
   </div>
 </section>
 
-<section id="fileView" class="screen hidden">
-  <div class="paper"><h2 id="fileTitle"></h2><p id="fileBody"></p>
-  <button id="closeFile" class="primary">إغلاق الملف</button></div>
+<section id="inventory" class="screen hidden">
+  <div class="panel"><h2>🎒 الحقيبة والملفات</h2><div id="invList"></div>
+  <button class="primary" data-close="inventory">إغلاق</button></div>
 </section>
 
-<section id="end" class="screen hidden">
-  <div class="panel"><h2 id="endTitle"></h2><p id="endBody"></p>
-  <button id="againBtn" class="primary">العب من جديد</button></div>
+<section id="note" class="screen hidden">
+  <div class="panel notePanel"><h2 id="noteTitle"></h2><p id="noteBody"></p>
+  <button class="primary" data-close="note">أغلق الملف</button></div>
 </section>
 
-<div id="jumpscare" class="hidden"><div id="scareFace">👁️</div></div>
+<section id="keypad" class="screen hidden">
+  <div class="panel"><h2>🔢 قفل المشرحة</h2><p>أدخل الرمز من ملفات المرضى (٤ أرقام)</p>
+  <div id="keyDisplay">____</div><div id="keyGrid"></div>
+  <button class="ghost" data-close="keypad">إلغاء</button></div>
+</section>
+
+<section id="stageDone" class="screen hidden">
+  <div class="panel"><p class="kicker">نجوت… مؤقتاً</p><h2 id="doneTitle"></h2><p id="doneStats"></p>
+    <button id="nextStageBtn" class="primary">المرحلة التالية ▶</button>
+    <button id="doneMenuBtn" class="ghost">🏠 القائمة</button>
+  </div>
+</section>
+
+<section id="caught" class="screen hidden">
+  <div class="panel dark"><h2>أمسك بك المريض صفر</h2><p id="caughtText"></p>
+    <button id="checkpointBtn" class="primary">↻ من آخر نقطة تفتيش</button>
+    <button id="caughtMenuBtn" class="ghost">🏠 القائمة</button>
+  </div>
+</section>
+
+<section id="ending" class="screen hidden">
+  <div class="panel"><p class="kicker">النهاية</p><h2>خرجت من مستشفى النور</h2><p id="endingStats"></p>
+    <button id="endingMenuBtn" class="primary">🏠 القائمة الرئيسية</button>
+  </div>
+</section>
+
+<section id="testPanel" class="screen hidden">
+  <div class="panel wide"><h2>🧪 اختبار ذاتي</h2><pre id="testOut">جارٍ التشغيل…</pre>
+  <button class="primary" data-close="testPanel">إغلاق</button></div>
+</section>
 
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>
